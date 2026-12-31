@@ -8,10 +8,15 @@ import java.util.Optional;
 
 /**
  * Chooses the single "best" news item for a subject out of the candidates
- * gathered from its feeds. Kept as an interface so the heuristic default can
+ * gathered from its feeds, or none at all. Kept as an interface so the heuristic default can
  * later be swapped for an AI-based selector.
  */
 public interface NewsSelector {
 
-    Optional<News> selectBest(Subject subject, List<News> candidates);
+    /**
+     * @param recent candidates published within the news window
+     * @param older  candidates published before it, as an alternative to the recent ones
+     * @return the selected item, or empty when there is none to feature
+     */
+    Optional<News> selectBest(Subject subject, List<News> recent, List<News> older);
 }

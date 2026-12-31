@@ -19,7 +19,7 @@ class RedditPopularityScorerTest {
 
     @Test
     void scoresZeroWithoutMakingAnyNetworkCallWhenNoCredentialsAreConfigured() {
-        var properties = new BotecoProperties(null, 0, null, null,
+        var properties = new BotecoProperties(null, 0, null, null, null,
                 new BotecoProperties.Reddit(null, null), null, "releases", null, null, null);
         var scorer = new RedditPopularityScorer(properties);
 
@@ -31,7 +31,7 @@ class RedditPopularityScorerTest {
 
     @Test
     void scoresZeroForABlankUrlEvenWhenConfigured() {
-        var properties = new BotecoProperties(null, 0, null, null,
+        var properties = new BotecoProperties(null, 0, null, null, null,
                 new BotecoProperties.Reddit("id", "secret"), null, "releases", null, null, null);
         var scorer = new RedditPopularityScorer(properties);
 

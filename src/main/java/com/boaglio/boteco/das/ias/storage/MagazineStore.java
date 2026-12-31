@@ -13,6 +13,8 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Reads and writes the working {@link Magazine} JSON that every build stage
@@ -65,18 +67,36 @@ public class MagazineStore {
      * whether or not this edition is already on disk, and follows a re-dated one.
      */
     public int editionNumber(LocalDate releaseDate) {
+        return datesBefore(releaseDate).size() + 1;
+    }
+
+    /** The editions saved before {@code releaseDate}; an unreadable one is logged and left out. */
+    public List<Magazine> loadBefore(LocalDate releaseDate) {
+        var magazines = new ArrayList<Magazine>();
+        for (var date : datesBefore(releaseDate)) {
+            try {
+                magazines.add(load(date));
+            } catch (UncheckedIOException e) {
+                log.warn("Ignoring edition {}: {}", date, e.getMessage());
+            }
+        }
+        return magazines;
+    }
+
+    /** Dates of the editions on disk older than {@code releaseDate}. */
+    private List<LocalDate> datesBefore(LocalDate releaseDate) {
         var releasesDir = Path.of(properties.releasesDir());
         if (!Files.isDirectory(releasesDir)) {
-            return 1;
+            return List.of();
         }
         try (var dirs = Files.list(releasesDir)) {
-            var earlier = dirs
+            return dirs
                     .filter(dir -> Files.exists(dir.resolve(JSON_FILE)))
                     .map(dir -> dir.getFileName().toString())
                     .filter(name -> name.matches("\\d{4}-\\d{2}-\\d{2}"))
-                    .filter(name -> name.compareTo(releaseDate.toString()) < 0)
-                    .count();
-            return (int) earlier + 1;
+                    .map(LocalDate::parse)
+                    .filter(date -> date.isBefore(releaseDate))
+                    .toList();
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to list editions in " + releasesDir, e);
         }

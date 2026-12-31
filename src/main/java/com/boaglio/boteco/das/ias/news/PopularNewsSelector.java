@@ -22,7 +22,8 @@ import java.util.Optional;
  * publishing more recently. Candidates are always offered to the chooser, even when
  * none of them has a popularity signal yet (common for news published within the last
  * day or two) — ties then fall back to most-recent-first, and a blank answer from the
- * operator keeps that top choice.
+ * operator keeps that top choice. Older candidates are ranked the same way, but
+ * separately, so a long-popular article never pushes a recent one off the list.
  */
 @Component
 public class PopularNewsSelector implements NewsSelector {
@@ -37,8 +38,11 @@ public class PopularNewsSelector implements NewsSelector {
      */
     private static final int MAX_TO_SCORE = 200;
 
-    /** How many top candidates the operator gets to choose among. */
-    private static final int TOP_N = 3;
+    /** How many top recent candidates the operator gets to choose among. */
+    private static final int TOP_RECENT = 3;
+
+    /** How many older candidates are offered after the recent ones. */
+    private static final int TOP_OLDER = 5;
 
     private final PopularityScorer scorer;
     private final NewsChooser chooser;
@@ -49,33 +53,38 @@ public class PopularNewsSelector implements NewsSelector {
     }
 
     @Override
-    public Optional<News> selectBest(Subject subject, List<News> candidates) {
+    public Optional<News> selectBest(Subject subject, List<News> recent, List<News> older) {
+        var topRecent = rank(subject, "recent", recent, TOP_RECENT);
+        var topOlder = rank(subject, "older", older, TOP_OLDER);
+        if (topRecent.isEmpty() && topOlder.isEmpty()) {
+            return Optional.empty();
+        }
+        return chooser.choose(subject, topRecent, topOlder);
+    }
+
+    /** The {@code topN} most popular candidates, best first. */
+    private List<News> rank(Subject subject, String kind, List<News> candidates, int topN) {
         var withSummary = candidates.stream()
                 .filter(news -> news.summary() != null && !news.summary().isBlank())
                 .toList();
         var pool = withSummary.isEmpty() ? candidates : withSummary;
-        if (pool.isEmpty()) {
-            return Optional.empty();
-        }
 
-        var toScore = pool.stream()
+        var top = pool.stream()
                 .sorted(Comparator.comparing(News::publishedDate).reversed())
                 .limit(MAX_TO_SCORE)
-                .toList();
-
-        var ranked = toScore.stream()
+                .toList()
+                // Each score is a network lookup, so don't do them one at a time.
+                .parallelStream()
                 .map(news -> Map.entry(news, scorer.score(news)))
                 .sorted(Comparator.<Map.Entry<News, Integer>>comparingInt(Map.Entry::getValue)
                         .thenComparing(e -> e.getKey().publishedDate())
                         .thenComparing(e -> e.getKey().title(), Comparator.reverseOrder())
                         .reversed())
+                .limit(topN)
                 .toList();
-
-        var topN = ranked.stream().limit(TOP_N).toList();
-        log.info("{}: top {} candidate(s) by popularity: {}", subject, topN.size(), topN.stream()
+        log.info("{}: top {} {} candidate(s) by popularity: {}", subject, top.size(), kind, top.stream()
                 .map(e -> "\"" + e.getKey().title() + "\" (" + e.getValue() + ")")
                 .toList());
-        var chosen = chooser.choose(subject, topN.stream().map(Map.Entry::getKey).toList());
-        return Optional.of(chosen);
+        return top.stream().map(Map.Entry::getKey).toList();
     }
 }

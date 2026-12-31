@@ -7,7 +7,7 @@
 #
 # Commands:
 #   build                 compile the jar (mvn package, runs tests)
-#   gather                stage 1 — pick the best news per subject
+#   gather                stage 1 — pick the news per subject (recent, older or none)
 #   add                   type in your own extra news (today's edition) for the AIs to comment
 #   translate             stage 2 — translate to Brazilian Portuguese
 #   collect               stage 3 — collect the AI opinions
@@ -68,8 +68,8 @@ stages() {
 }
 
 # Run the interactive stages ('gather', 'add'). Unlike the others, they prompt
-# you — gather to pick one of the top-3 candidates per subject, add to type in
-# extra news — so they need a real terminal on stdin instead of /dev/null, or
+# you — gather to pick one of the recent or older candidates per subject (or none),
+# add to type in extra news — so they need a real terminal on stdin instead of /dev/null, or
 # the prompt would hit EOF instantly and silently fall back to its default
 # (top-ranked candidate / no extra news), with no chance to actually answer.
 stages_interactive() {

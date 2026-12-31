@@ -19,6 +19,7 @@ class ConsoleNewsChooserTest {
     }
 
     private final List<News> ranked = List.of(news("first"), news("second"), news("third"));
+    private final List<News> older = List.of(news("old"), news("older"));
 
     private ConsoleNewsChooser chooserFor(String typedLine) {
         return new ConsoleNewsChooser(new BufferedReader(new StringReader(typedLine)));
@@ -26,37 +27,50 @@ class ConsoleNewsChooserTest {
 
     @Test
     void picksTheCandidateAtTheTypedIndex() {
-        var picked = chooserFor("2\n").choose(Subject.JAVA, ranked);
+        var picked = chooserFor("2\n").choose(Subject.JAVA, ranked, older);
 
-        assertThat(picked).isEqualTo(ranked.get(1));
+        assertThat(picked).contains(ranked.get(1));
     }
 
     @Test
     void defaultsToTheTopCandidateOnBlankInput() {
-        var picked = chooserFor("\n").choose(Subject.JAVA, ranked);
+        var picked = chooserFor("\n").choose(Subject.JAVA, ranked, older);
 
-        assertThat(picked).isEqualTo(ranked.get(0));
+        assertThat(picked).contains(ranked.get(0));
     }
 
     @Test
     void defaultsToTheTopCandidateOnOutOfRangeInput() {
-        var picked = chooserFor("9\n").choose(Subject.JAVA, ranked);
+        var picked = chooserFor("9\n").choose(Subject.JAVA, ranked, older);
 
-        assertThat(picked).isEqualTo(ranked.get(0));
+        assertThat(picked).contains(ranked.get(0));
     }
 
     @Test
     void defaultsToTheTopCandidateOnGarbageInput() {
-        var picked = chooserFor("not-a-number\n").choose(Subject.JAVA, ranked);
+        var picked = chooserFor("not-a-number\n").choose(Subject.JAVA, ranked, older);
 
-        assertThat(picked).isEqualTo(ranked.get(0));
+        assertThat(picked).contains(ranked.get(0));
     }
 
     @Test
-    void skipsThePromptWhenThereIsOnlyOneCandidate() {
-        // No input queued at all — proves the reader is never touched.
-        var picked = chooserFor("").choose(Subject.JAVA, List.of(ranked.get(0)));
+    void picksAnOlderCandidateNumberedAfterTheRecentOnes() {
+        assertThat(chooserFor("5\n").choose(Subject.JAVA, ranked, older)).contains(older.get(1));
+    }
 
-        assertThat(picked).isEqualTo(ranked.get(0));
+    @Test
+    void picksNothingOnZero() {
+        assertThat(chooserFor("0\n").choose(Subject.JAVA, ranked, older)).isEmpty();
+    }
+
+    @Test
+    void canDeclineEvenASingleCandidate() {
+        assertThat(chooserFor("0\n").choose(Subject.JAVA, List.of(ranked.get(0)), List.of())).isEmpty();
+    }
+
+    @Test
+    void featuresAnOlderCandidateOnlyWhenAskedTo() {
+        assertThat(chooserFor("").choose(Subject.JAVA, List.of(), older)).isEmpty();
+        assertThat(chooserFor("1\n").choose(Subject.JAVA, List.of(), older)).contains(older.get(0));
     }
 }

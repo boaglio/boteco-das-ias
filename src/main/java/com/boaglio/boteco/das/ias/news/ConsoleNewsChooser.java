@@ -10,18 +10,24 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Default {@link NewsChooser}: shows the ranked candidates on the console and
- * asks the operator which one to feature (the "choose among the top 3" step).
- * Any unparsable or out-of-range answer, including a blank line, keeps the
- * top-ranked candidate — so unattended/scripted runs still make progress.
+ * Default {@link NewsChooser}: shows the ranked candidates on the console —
+ * the recent ones, then some older ones — and asks the operator which one to
+ * feature, or 0 for none. Any unparsable or out-of-range answer, including a
+ * blank line, keeps the top-ranked recent candidate (or none, when there is no
+ * recent one) — so unattended/scripted runs still make progress.
  */
 @Component
 public class ConsoleNewsChooser implements NewsChooser {
 
     private static final Logger log = LoggerFactory.getLogger(ConsoleNewsChooser.class);
+
+    /** The answer that leaves the subject out of the edition. */
+    private static final int NONE = 0;
 
     private final BufferedReader in;
 
@@ -34,35 +40,49 @@ public class ConsoleNewsChooser implements NewsChooser {
     }
 
     @Override
-    public News choose(Subject subject, List<News> ranked) {
-        if (ranked.size() == 1) {
-            return ranked.get(0);
-        }
+    public Optional<News> choose(Subject subject, List<News> recent, List<News> older) {
+        var options = new ArrayList<>(recent);
+        options.addAll(older);
+        // An older article is only featured when explicitly asked for.
+        var defaultChoice = recent.isEmpty() ? NONE : 1;
+
         System.out.printf("%n=== %s: choose the news to feature ===%n", subject);
-        for (int i = 0; i < ranked.size(); i++) {
-            var candidate = ranked.get(i);
-            System.out.printf("%d) [%s] %s%n    %s%n", i + 1, candidate.source(), candidate.title(), candidate.url());
+        if (recent.isEmpty()) {
+            System.out.println("(no recent news)");
         }
-        System.out.printf("Pick 1-%d (default 1)> ", ranked.size());
+        for (var i = 0; i < options.size(); i++) {
+            if (i == recent.size()) {
+                System.out.println("--- older ---");
+            }
+            var candidate = options.get(i);
+            System.out.printf("%d) %s [%s] %s%n    %s%n", i + 1, candidate.publishedDate(),
+                    candidate.source(), candidate.title(), candidate.url());
+        }
+        System.out.printf("%d) no article for this subject%n", NONE);
+        System.out.printf("Pick %d-%d (default %d)> ", NONE, options.size(), defaultChoice);
         System.out.flush();
 
-        var choice = readChoice(ranked.size());
-        var picked = ranked.get(choice - 1);
-        log.info("{}: operator picked #{} \"{}\"", subject, choice, picked.title());
-        return picked;
+        var choice = readChoice(options.size(), defaultChoice);
+        if (choice == NONE) {
+            log.info("{}: no article picked", subject);
+            return Optional.empty();
+        }
+        var picked = options.get(choice - 1);
+        log.info("{}: picked #{} \"{}\"", subject, choice, picked.title());
+        return Optional.of(picked);
     }
 
-    /** Parses the operator's answer into a valid 1-based index, defaulting to 1. */
-    private int readChoice(int max) {
+    /** Parses the operator's answer: a 1-based index, {@link #NONE}, or the default when invalid. */
+    private int readChoice(int max, int defaultChoice) {
         try {
             var line = in.readLine();
             if (line == null || line.isBlank()) {
-                return 1;
+                return defaultChoice;
             }
             var choice = Integer.parseInt(line.strip());
-            return choice >= 1 && choice <= max ? choice : 1;
+            return choice >= NONE && choice <= max ? choice : defaultChoice;
         } catch (IOException | NumberFormatException e) {
-            return 1;
+            return defaultChoice;
         }
     }
 }

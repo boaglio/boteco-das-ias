@@ -1,5 +1,7 @@
 package com.boaglio.boteco.das.ias.model;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -10,8 +12,10 @@ import java.util.List;
  */
 public enum Subject {
     JAVA("JAVA"),
-    SPRING_BOOT("SPRING BOOT"),
-    SPRING_AI("SPRING AI"),
+    /** Everything Spring; editions up to 2026-10 had it split in two, hence the aliases. */
+    @JsonAlias({"SPRING_BOOT", "SPRING_AI"})
+    SPRING_WORLD("SPRING WORLD"),
+    AI("AI"),
     TECHNOLOGY("TECHNOLOGY"),
     /** A news item added manually by the operator instead of gathered from a feed. */
     CUSTOM("EXTRA");

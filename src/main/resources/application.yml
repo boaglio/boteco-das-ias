@@ -27,10 +27,15 @@ boteco:
   feeds:
     java:
       - https://inside.java/feed.xml
-    spring-boot:
+    spring-world:
       - https://spring.io/blog.atom
-    spring-ai:
-      - https://spring.io/blog.atom
+    ai:
+      # Reliable sources only: the AI makers' own blogs and established tech
+      # press — no aggregators, community posts or personal blogs.
+      - https://openai.com/news/rss.xml
+      - https://deepmind.google/blog/rss.xml
+      - https://feed.infoq.com/ai-ml-data-eng/
+      - https://techcrunch.com/category/artificial-intelligence/feed/
     technology:
       # Real tech-news sources that ship article abstracts. (Dropped the HN
       # front page — an aggregator that links arbitrary sites with no summary —
@@ -38,6 +43,30 @@ boteco:
       - https://feed.infoq.com/
       - https://github.blog/feed/
       - https://techcrunch.com/feed/
+
+  # Older articles, offered after the recent ones when choosing the news.
+  older-news:
+    # How far back they may go; set to 0 to offer only recent news.
+    window-days: 90
+    # Read only for older articles: the feeds above list just their last few
+    # days, so these category/paged feeds are what reaches further back.
+    feeds:
+      java:
+        - https://feed.infoq.com/java/
+      spring-world:
+        - https://spring.io/blog/category/releases.atom
+        - https://spring.io/blog/category/engineering.atom
+        - https://spring.io/blog/category/news.atom
+        - https://feed.infoq.com/spring/
+      ai:
+        # OpenAI's and DeepMind's own feeds already go back months.
+        - https://techcrunch.com/category/artificial-intelligence/feed/?paged=5
+        - https://techcrunch.com/category/artificial-intelligence/feed/?paged=10
+      technology:
+        - https://github.blog/feed/?paged=2
+        - https://github.blog/feed/?paged=3
+        - https://techcrunch.com/feed/?paged=5
+        - https://techcrunch.com/feed/?paged=10
 
   # Opinion engines.
   reviewers:

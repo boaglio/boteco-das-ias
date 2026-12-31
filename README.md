@@ -1,6 +1,6 @@
 # Boteco das IAs
 
-Boletim semanal de notícias de tecnologia (Java, Spring Boot, Spring AI, Technology),
+Boletim semanal de notícias de tecnologia (Java, Spring World, AI, Technology),
 onde cada notícia é comentada por um "boteco" de IAs. O público são desenvolvedores
 e estudantes de TI, e todo o texto (menos termos técnicos) é em português do Brasil.
 
@@ -31,6 +31,16 @@ scripts/boteco.sh publish    # atualiza a página inicial e a lista de edições
 # ou, de uma vez:
 scripts/boteco.sh weekly     # all → opine → publish
 ```
+
+### Escolha das notícias
+
+Para cada assunto, o `gather` mostra as 3 notícias mais populares da última semana e até 5
+mais antigas (até 90 dias, sem repetir as de edições anteriores). Digite o número da notícia,
+`0` para deixar o assunto fora da edição, ou Enter para ficar com a primeira recente (se não
+houver recente, Enter deixa o assunto de fora). Se o `gather` rodar de novo na mesma edição,
+ele volta a perguntar sobre os assuntos deixados de fora.
+
+O período e os feeds das notícias antigas ficam em `boteco.older-news` no `application.yml`.
 
 ### Notícia extra (manual)
 

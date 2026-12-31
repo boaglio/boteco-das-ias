@@ -41,7 +41,7 @@ class ImageGeneratorTest {
 
     private MagazineStore storeIn(Path releasesDir) {
         BotecoProperties properties = new BotecoProperties(
-                null, 0, null, null, null, null, releasesDir.toString(), null, null, null);
+                null, 0, null, null, null, null, null, releasesDir.toString(), null, null, null);
         return new MagazineStore(properties, new ObjectMapper());
     }
 

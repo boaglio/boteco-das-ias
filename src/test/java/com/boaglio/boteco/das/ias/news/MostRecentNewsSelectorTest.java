@@ -28,7 +28,7 @@ class MostRecentNewsSelectorTest {
         News older = news("older", LocalDate.of(2026, 6, 10));
         News newer = news("newer", LocalDate.of(2026, 6, 18));
 
-        Optional<News> best = selector.selectBest(Subject.JAVA, List.of(older, newer));
+        Optional<News> best = selector.selectBest(Subject.JAVA, List.of(older, newer), List.of());
 
         assertThat(best).contains(newer);
     }
@@ -38,7 +38,7 @@ class MostRecentNewsSelectorTest {
         News newerNoSummary = news("newer", LocalDate.of(2026, 6, 18), "");
         News olderWithSummary = news("older", LocalDate.of(2026, 6, 12), "a real abstract");
 
-        Optional<News> best = selector.selectBest(Subject.JAVA, List.of(newerNoSummary, olderWithSummary));
+        Optional<News> best = selector.selectBest(Subject.JAVA, List.of(newerNoSummary, olderWithSummary), List.of());
 
         assertThat(best).contains(olderWithSummary);
     }
@@ -48,11 +48,11 @@ class MostRecentNewsSelectorTest {
         News older = news("older", LocalDate.of(2026, 6, 10));
         News newer = news("newer", LocalDate.of(2026, 6, 18));
 
-        assertThat(selector.selectBest(Subject.JAVA, List.of(older, newer))).contains(newer);
+        assertThat(selector.selectBest(Subject.JAVA, List.of(older, newer), List.of())).contains(newer);
     }
 
     @Test
     void returnsEmptyWhenNoCandidates() {
-        assertThat(selector.selectBest(Subject.JAVA, List.of())).isEmpty();
+        assertThat(selector.selectBest(Subject.JAVA, List.of(), List.of())).isEmpty();
     }
 }

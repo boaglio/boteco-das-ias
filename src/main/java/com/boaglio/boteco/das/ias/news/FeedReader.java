@@ -51,7 +51,10 @@ public class FeedReader {
         URI uri = URI.create(feedUrl);
         try (XmlReader xml = new XmlReader(uri.toURL())) {
             SyndFeed feed = new SyndFeedInput().build(xml);
-            String source = feed.getTitle() != null ? feed.getTitle() : uri.getHost();
+            // WordPress puts the page of a paged feed in its title: "Page 5 | TechCrunch",
+            // "AI News | Page 5 of 822 | TechCrunch".
+            String source = feed.getTitle() != null
+                    ? feed.getTitle().replaceFirst("\\bPage \\d+( of \\d+)? \\| ", "") : uri.getHost();
             for (SyndEntry entry : feed.getEntries()) {
                 LocalDate published = toLocalDate(entry.getPublishedDate());
                 if (published == null || published.isBefore(cutoff)) {
