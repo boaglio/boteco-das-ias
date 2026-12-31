@@ -28,7 +28,7 @@
         }
       ],
       "imagePath": "images/java.png",
-      "titlePt": "O que está acontecendo com o Projeto Amarelo?",
+      "titlePt": "O que está acontecendo com o Project Amber?",
       "summaryPt": "Uma exploração de cinco características experimentais do linguagem Java para desmontagem, reconstrução, padrões e conversão."
     },
     {
@@ -57,7 +57,7 @@
         }
       ],
       "imagePath": "images/spring_world.png",
-      "titlePt": "Este Ano na Primavera - 29 de Dezembro de 2026",
+      "titlePt": "Este Ano no Spring - 29 de Dezembro de 2026",
       "summaryPt": "Olá, fãs do Spring! Bem-vindos ao próximo episódio de \"Este Ano no Spring\"! Sim, é aquele resumo anual que cobre algumas das principais notícias e notícias memoráveis do último ano. Havia muito para acompanhar este ano! Vamos mergulhar diretamente, e, como sempre, vamos fechar com o resumo semanal no final. O Ano Que Foi 2026 Se você me permitir um pouco de reflexão, aqui estão os temas que estavam mais na minha mente em 2026. AI Este foi um tema majoritário este ano. Se houve um único fio..."
     },
     {
@@ -124,7 +124,7 @@
       "url": "https://boaglio.com",
       "source": "boaglio.com",
       "publishedDate": "2026-12-31",
-      "summary": "Peguei a onda de reescrever as coisas e fiz um mini-Wordpress totalmente customizado para o meu uso e junto com ele algumas apps auxiliares, uma delas tem aí chat com IA, confira lá no meu site https://boaglio.com\n.\\",
+      "summary": "Peguei a onda de reescrever as coisas e fiz um mini-Wordpress totalmente customizado para o meu uso e junto com ele algumas apps auxiliares, uma delas tem aí chat com IA, confira lá no meu site https://boaglio.com",
       "opinions": [
         {
           "reviewer": "HUMAN",
@@ -145,7 +145,7 @@
       ],
       "imagePath": "images/custom-8903d963.png",
       "titlePt": "Tchau Wordpress",
-      "summaryPt": "Peguei a onda de reescrever as coisas e fiz um mini-Wordpress totalmente customizado para o meu uso e junto com ele algumas apps auxiliares, uma delas tem aí chat com IA, confira lá no meu site https://boaglio.com\n.\\"
+      "summaryPt": "Peguei a onda de reescrever as coisas e fiz um mini-Wordpress totalmente customizado para o meu uso e junto com ele algumas apps auxiliares, uma delas tem aí chat com IA, confira lá no meu site https://boaglio.com"
     }
   ]
 }
