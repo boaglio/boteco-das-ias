@@ -4,6 +4,8 @@ Boletim semanal de notícias de tecnologia (Java, Spring World, AI, Technology),
 onde cada notícia é comentada por um "boteco" de IAs. O público são desenvolvedores
 e estudantes de TI, e todo o texto (menos termos técnicos) é em português do Brasil.
 
+Acompanhe também a [newsletter Dev Multitask no LinkedIn](https://www.linkedin.com/newsletters/dev-multitask-dev-2-dev-6877708882974654464/).
+
 Cada edição é gerada localmente, a custo zero: Spring Boot + Spring AI, modelos locais
 no [Ollama](https://ollama.com), o cliente local do Claude Code e imagens anime pelo
 [ComfyUI](https://github.com/comfyanonymous/ComfyUI).

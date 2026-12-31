@@ -356,6 +356,8 @@ header{text-align:center;padding:2.5rem 1rem 1.5rem;border-bottom:3px solid var(
 header img{width:160px;border-radius:16px}
 header h1{margin:.6rem 0 .2rem;font-size:2rem}
 header p{margin:0;color:#777}
+header p.newsletter{margin-top:.6rem}
+header p.newsletter a{color:var(--accent);font-weight:700;text-decoration:none}
 main{max-width:640px;margin:0 auto;padding:1.5rem 1rem}
 ul{list-style:none;margin:0;padding:0}
 li{padding:.9rem 1rem;border:1px solid #e2dccf;border-radius:12px;background:#fff;margin-bottom:.7rem}
@@ -372,6 +374,7 @@ footer{text-align:center;color:#999;font-size:.8rem;padding:2rem 1rem}
 <img src="assets/logo.png" alt="Boteco das IAs">
 <h1>Boteco das IAs</h1>
 <p>Boletim semanal de notícias de tecnologia, comentadas por IAs.</p>
+<p class="newsletter"><a href="https://www.linkedin.com/newsletters/dev-multitask-dev-2-dev-6877708882974654464/">Newsletter Dev Multitask no LinkedIn</a></p>
 </header>
 <main>
 <ul>
@@ -380,14 +383,13 @@ HTML
     if [ ${#editions[@]} -eq 0 ]; then
         echo '<li>Nenhuma edição ainda.</li>'
     else
-        local title pdf li n=${#editions[@]}
+        local title pdf n=${#editions[@]}
         for d in "${editions[@]}"; do
             title=$(edition_title "$d")
-            pdf=""; [ -f "releases/$d/magazine.pdf" ] && pdf="<a href=\"releases/$d/magazine.pdf\">PDF</a>"
-            li=""; [ -d "releases/$d/linkedin" ] && li="<a href=\"releases/$d/linkedin/\">LinkedIn</a>"
+            pdf=""; [ -f "releases/$d/magazine.pdf" ] && pdf="<div class=\"links\"><a href=\"releases/$d/magazine.pdf\">PDF</a></div>"
             # Editions are newest first, so the first one gets the highest number.
-            printf '<li><span class="num">#%s</span><a class="edition" href="releases/%s/magazine.html">%s</a><div class="links">%s %s</div></li>\n' \
-                "$n" "$d" "$title" "$pdf" "$li"
+            printf '<li><span class="num">#%s</span><a class="edition" href="releases/%s/magazine.html">%s</a>%s</li>\n' \
+                "$n" "$d" "$title" "$pdf"
             n=$((n - 1))
         done
     fi
