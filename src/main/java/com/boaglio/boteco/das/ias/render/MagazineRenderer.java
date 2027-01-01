@@ -50,7 +50,7 @@ public class MagazineRenderer {
         var htmlPath = releaseDir.resolve(HTML_FILE);
         try {
             Files.createDirectories(releaseDir);
-            copyAssetsInto(releaseDir);
+            writeAssetsInto(magazine, releaseDir);
             Files.writeString(htmlPath, render(magazine), StandardCharsets.UTF_8);
             writeCards(magazine, releaseDir);
             log.info("Rendered magazine to {}", htmlPath);
@@ -103,10 +103,10 @@ public class MagazineRenderer {
                 renderOpinions(news), logo, BRAND, editionLine(magazine));
     }
 
-    /** Copies the brand logo and author avatar into the release dir, if present. */
-    private void copyAssetsInto(Path releaseDir) throws IOException {
+    /** Writes this edition's stamped logo and the author avatar into the release dir, if present. */
+    private void writeAssetsInto(Magazine magazine, Path releaseDir) throws IOException {
         if (logoSource() != null) {
-            Files.copy(logoSource(), releaseDir.resolve(LOGO_FILE), StandardCopyOption.REPLACE_EXISTING);
+            LogoStamper.stamp(logoSource(), releaseDir.resolve(LOGO_FILE), BRAND, editionLine(magazine));
         }
         if (avatarSource() != null) {
             Files.copy(avatarSource(), releaseDir.resolve(AVATAR_FILE), StandardCopyOption.REPLACE_EXISTING);
@@ -163,19 +163,18 @@ public class MagazineRenderer {
     }
 
     /**
-     * The header: the brand name, release date and edition number laid over the
-     * bottom of the logo (as HTML text, so the logo image itself stays text-free),
-     * or the text alone when no logo is configured/present.
+     * The header: the edition's logo, which already has the brand name, release
+     * date and edition number drawn on it (see {@link LogoStamper}), or the same
+     * text alone when no logo is configured/present.
      */
     private String masthead(Magazine magazine) {
-        var text = """
-                <div class="masthead-text"><h1>%s</h1><p>%s</p></div>""".formatted(BRAND, editionLine(magazine));
         if (logoSource() == null) {
-            return text;
+            return """
+                    <div class="masthead-text"><h1>%s</h1><p>%s</p></div>""".formatted(BRAND, editionLine(magazine));
         }
         return """
-                <div class="masthead"><img class="logo-banner" src="%s" alt="%s">%s</div>""".formatted(
-                LOGO_FILE, BRAND, text);
+                <h1 class="masthead"><img class="logo-banner" src="%s" alt="%s — %s"></h1>""".formatted(
+                LOGO_FILE, BRAND, editionLine(magazine));
     }
 
     /** Release date (YYYY-MM-DD) and edition number, e.g. "2026-10-03 · #4". */
@@ -317,11 +316,8 @@ public class MagazineRenderer {
                 .magazine-title{text-align:center;padding:2rem 1rem;border-bottom:3px solid var(--accent)}
                 .magazine-title h1{margin:0;font-size:2rem}
                 .masthead-text p{margin:.2rem 0 0;font-weight:700;letter-spacing:.06em;color:var(--accent)}
-                .masthead{position:relative;width:60%;max-width:320px;margin:0 auto}
+                .magazine-title .masthead{width:60%;max-width:320px;margin:0 auto}
                 .logo-banner{width:100%;height:auto;display:block;border-radius:14px}
-                .masthead .masthead-text{position:absolute;left:0;right:0;bottom:0;padding:2.5rem .8rem .8rem;border-radius:0 0 14px 14px;background:linear-gradient(transparent,rgba(10,9,14,.88));text-shadow:0 1px 3px #000}
-                .masthead h1{font-size:1.7rem;line-height:1.1;color:#fff}
-                .masthead .masthead-text p{color:#ffd2c4}
                 main{max-width:880px;margin:0 auto;padding:1rem}
                 .news{padding:1.5rem 0;border-bottom:1px solid var(--line)}
                 .news-row{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}

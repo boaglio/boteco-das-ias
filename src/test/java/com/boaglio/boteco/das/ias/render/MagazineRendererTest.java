@@ -12,10 +12,13 @@ import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,7 +29,11 @@ class MagazineRendererTest {
             new FooterLink("GitHub", "https://github.com/boaglio", "github"));
 
     private BotecoProperties properties(String releasesDir) {
-        return new BotecoProperties(null, 0, null, null, null, null, null, releasesDir, null, null, FOOTER);
+        return properties(releasesDir, null);
+    }
+
+    private BotecoProperties properties(String releasesDir, String logoFile) {
+        return new BotecoProperties(null, 0, null, null, null, null, null, releasesDir, logoFile, null, FOOTER);
     }
 
     private MagazineRenderer rendererIn(Path releasesDir) {
@@ -89,6 +96,36 @@ class MagazineRendererTest {
 
         assertThat(html).contains("<h1>Boteco das IAs</h1><p>2026-06-20 · #3</p>");
         assertThat(card).contains("<span>Boteco das IAs</span><span class=\"edition\">2026-06-20 · #3</span>");
+    }
+
+    @Test
+    void drawsTheEditionTextOnTheBottomOfTheReleaseLogo(@TempDir Path dir) throws Exception {
+        var source = dir.resolve("brand.png");
+        ImageIO.write(new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB), "png", source.toFile());
+        var original = Files.readAllBytes(source);
+        var props = properties(dir.resolve("releases").toString(), source.toString());
+        var store = new MagazineStore(props, new ObjectMapper());
+
+        var htmlPath = new MagazineRenderer(store, props).renderToFile(sampleMagazine());
+
+        var logo = ImageIO.read(store.releaseDir(RELEASE).resolve("logo.png").toFile());
+        assertThat(logo.getWidth()).isEqualTo(400);
+        assertThat(logo.getHeight()).isEqualTo(400);
+        assertThat(brightPixels(logo, 0, 270)).isZero();          // artwork left alone
+        assertThat(brightPixels(logo, 310, 350)).isPositive();    // brand name
+        assertThat(brightPixels(logo, 360, 400)).isPositive();    // date and edition number
+        assertThat(Files.readAllBytes(source)).isEqualTo(original);
+        // The text is in the image now, so the page must not lay it over the logo again.
+        assertThat(Files.readString(htmlPath))
+                .contains("alt=\"Boteco das IAs — 2026-06-20 · #1\"")
+                .doesNotContain("class=\"masthead-text\"");
+    }
+
+    private static long brightPixels(BufferedImage image, int fromY, int toY) {
+        return IntStream.range(fromY, toY)
+                .flatMap(y -> IntStream.range(0, image.getWidth()).map(x -> image.getRGB(x, y)))
+                .filter(rgb -> (rgb & 0xFF) > 150)
+                .count();
     }
 
     @Test

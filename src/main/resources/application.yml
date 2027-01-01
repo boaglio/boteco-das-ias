@@ -101,7 +101,7 @@ boteco:
   # Output location for finished releases.
   releases-dir: releases
 
-  # Magazine brand logo (robots having fun); copied into each release on render.
+  # Magazine brand logo (robots having fun); each release gets a copy with its name, date and number drawn on it.
   logo-file: assets/logo.png
 
   # The human reviewer ("my opinion" row).
